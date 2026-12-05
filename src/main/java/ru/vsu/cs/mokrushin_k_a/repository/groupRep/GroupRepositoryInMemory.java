@@ -1,4 +1,4 @@
-package ru.vsu.cs.mokrushin_k_a.repository;
+package ru.vsu.cs.mokrushin_k_a.repository.groupRep;
 
 import ru.vsu.cs.mokrushin_k_a.exception.BusinessException;
 import ru.vsu.cs.mokrushin_k_a.exception.GroupNotFoundException;
@@ -9,12 +9,12 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-public class GroupRepository {
+public class GroupRepositoryInMemory {
     private int nextIdGroup = 1;
     private final Map<Integer, Group> groups = new HashMap<>();
     private final String filePath;
 
-    public GroupRepository(String filePath){
+    public GroupRepositoryInMemory(String filePath){
         this.filePath = filePath;
         load();
     }

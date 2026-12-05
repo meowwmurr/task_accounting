@@ -1,6 +1,6 @@
 package ru.vsu.cs.mokrushin_k_a.model;
 
-import ru.vsu.cs.mokrushin_k_a.exception.InvalidDataException; // Не забудь этот импорт!
+import ru.vsu.cs.mokrushin_k_a.exception.InvalidDataException;
 
 import java.util.ArrayList;
 import java.util.Collections;

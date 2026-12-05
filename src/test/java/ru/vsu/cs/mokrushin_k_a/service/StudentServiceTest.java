@@ -2,13 +2,13 @@ package ru.vsu.cs.mokrushin_k_a.service;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import ru.vsu.cs.mokrushin_k_a.exception.InvalidDataException;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import ru.vsu.cs.mokrushin_k_a.model.Group;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
-import ru.vsu.cs.mokrushin_k_a.repository.GroupRepository;
-import ru.vsu.cs.mokrushin_k_a.repository.StudentRepository;
+import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryInMemory;
+import ru.vsu.cs.mokrushin_k_a.repository.studentRep.StudentRepositoryInMemory;
 
 import java.nio.file.Path;
 
@@ -22,15 +22,15 @@ class StudentServiceTest {
         String studentFile = tempDir.resolve("testStudent.txt").toString();
         String groupFile = tempDir.resolve("testGroup.txt").toString();
 
-        StudentRepository studentRepository = new StudentRepository(studentFile);
-        GroupRepository groupRepository = new GroupRepository(groupFile);
-        StudentService studentService = new StudentService(studentRepository, groupRepository);
+        StudentRepositoryInMemory studentRepositoryInMemory = new StudentRepositoryInMemory(studentFile);
+        GroupRepositoryInMemory groupRepositoryInMemory = new GroupRepositoryInMemory(groupFile);
+        StudentService studentService = new StudentService(studentRepositoryInMemory, groupRepositoryInMemory);
 
         Group group = new Group(1, 201, "ПИ-201");
-        groupRepository.addGroupToRep(group);
+        groupRepositoryInMemory.addGroupToRep(group);
         studentService.addStudent("Иванов", group.getGroupId());
 
-        assertEquals(1, groupRepository.findAll().size());
+        assertEquals(1, groupRepositoryInMemory.findAll().size());
     }
 
     @Test
@@ -38,17 +38,17 @@ class StudentServiceTest {
         String studentFile = tempDir.resolve("testStudent.txt").toString();
         String groupFile = tempDir.resolve("testGroup.txt").toString();
 
-        StudentRepository studentRepository = new StudentRepository(studentFile);
-        GroupRepository groupRepository = new GroupRepository(groupFile);
-        StudentService studentService = new StudentService(studentRepository, groupRepository);
+        StudentRepositoryInMemory studentRepositoryInMemory = new StudentRepositoryInMemory(studentFile);
+        GroupRepositoryInMemory groupRepositoryInMemory = new GroupRepositoryInMemory(groupFile);
+        StudentService studentService = new StudentService(studentRepositoryInMemory, groupRepositoryInMemory);
 
         Group group = new Group(1, 201, "ПИ-201");
-        groupRepository.addGroupToRep(group);
+        groupRepositoryInMemory.addGroupToRep(group);
         studentService.addStudent("Иванов", group.getGroupId());
-        Student student = studentRepository.findAll().get(0);
+        Student student = studentRepositoryInMemory.findAll().get(0);
         int id = student.getStudentId();
         studentService.deleteStudent(student.getStudentId());
 
-        assertTrue(studentRepository.findById(id).isEmpty());
+        assertTrue(studentRepositoryInMemory.findById(id).isEmpty());
     }
 }

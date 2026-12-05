@@ -2,9 +2,8 @@ package ru.vsu.cs.mokrushin_k_a.service;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import ru.vsu.cs.mokrushin_k_a.exception.InvalidDataException;
 import ru.vsu.cs.mokrushin_k_a.model.Group;
-import ru.vsu.cs.mokrushin_k_a.repository.GroupRepository;
+import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryInMemory;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,24 +17,24 @@ class GroupServiceTest {
     void createGroup(){
         String groupFile = tempDir.resolve("groupFile.txt").toString();
 
-        GroupRepository groupRepository = new GroupRepository(groupFile);
-        GroupService groupService = new GroupService(groupRepository);
+        GroupRepositoryInMemory groupRepositoryInMemory = new GroupRepositoryInMemory(groupFile);
+        GroupService groupService = new GroupService(groupRepositoryInMemory);
 
         groupService.createGroup(1, "ПИ-201");
-        assertEquals(1, groupRepository.findAll().size());
+        assertEquals(1, groupRepositoryInMemory.findAll().size());
     }
 
     @Test
     void deleteGroup(){
         String groupFile = tempDir.resolve("groupFile.txt").toString();
 
-        GroupRepository groupRepository = new GroupRepository(groupFile);
-        GroupService groupService = new GroupService(groupRepository);
+        GroupRepositoryInMemory groupRepositoryInMemory = new GroupRepositoryInMemory(groupFile);
+        GroupService groupService = new GroupService(groupRepositoryInMemory);
 
         groupService.createGroup(1, "ПИ-201");
-        Group group = groupRepository.findAll().getFirst();
+        Group group = groupRepositoryInMemory.findAll().getFirst();
 
         groupService.deleteGroup(group.getGroupId());
-        assertEquals(0, groupRepository.findAll().size());
+        assertEquals(0, groupRepositoryInMemory.findAll().size());
     }
 }

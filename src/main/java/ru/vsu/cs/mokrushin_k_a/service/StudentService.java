@@ -4,8 +4,8 @@ import ru.vsu.cs.mokrushin_k_a.exception.GroupNotFoundException;
 import ru.vsu.cs.mokrushin_k_a.exception.StudentNotFoundException;
 import ru.vsu.cs.mokrushin_k_a.model.Group;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
-import ru.vsu.cs.mokrushin_k_a.repository.GroupRepository;
-import ru.vsu.cs.mokrushin_k_a.repository.StudentRepository;
+import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryInMemory;
+import ru.vsu.cs.mokrushin_k_a.repository.studentRep.StudentRepositoryInMemory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,49 +13,49 @@ import java.util.List;
 import java.util.Optional;
 
 public class StudentService {
-    private final StudentRepository studentRepository;
-    private final GroupRepository groupRepository;
+    private final StudentRepositoryInMemory studentRepositoryInMemory;
+    private final GroupRepositoryInMemory groupRepositoryInMemory;
 
-    public StudentService(StudentRepository studentRepository, GroupRepository groupRepository){
-        this.studentRepository = studentRepository;
-        this.groupRepository = groupRepository;
+    public StudentService(StudentRepositoryInMemory studentRepositoryInMemory, GroupRepositoryInMemory groupRepositoryInMemory){
+        this.studentRepositoryInMemory = studentRepositoryInMemory;
+        this.groupRepositoryInMemory = groupRepositoryInMemory;
     }
 
     public void addStudent(String fullName, int groupId){
-        Group group = groupRepository.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
-        Student student = new Student(fullName, groupId, studentRepository.generateId(), new HashMap<>());
+        Group group = groupRepositoryInMemory.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
+        Student student = new Student(fullName, groupId, studentRepositoryInMemory.generateId(), new HashMap<>());
 
-        studentRepository.addStudentToRep(student);
+        studentRepositoryInMemory.addStudentToRep(student);
         group.addStudent(student);
-        groupRepository.updateGroup(group);
+        groupRepositoryInMemory.updateGroup(group);
     }
 
     public void deleteStudent(int studentId){
-            Student student = studentRepository.findById(studentId).orElseThrow(() -> new IllegalArgumentException(String.valueOf(studentId)));
-            Group group = groupRepository.findGroupById(student.getGroupId()).orElseThrow(() -> new IllegalArgumentException(String.valueOf(student.getGroupId())));
+            Student student = studentRepositoryInMemory.findById(studentId).orElseThrow(() -> new IllegalArgumentException(String.valueOf(studentId)));
+            Group group = groupRepositoryInMemory.findGroupById(student.getGroupId()).orElseThrow(() -> new IllegalArgumentException(String.valueOf(student.getGroupId())));
 
             group.deleteStudent(student);
-            studentRepository.deleteStudentFromRepo(student);
-            groupRepository.updateGroup(group);
+            studentRepositoryInMemory.deleteStudentFromRepo(student);
+            groupRepositoryInMemory.updateGroup(group);
     }
 
     public void updateTaskStatus(int studentId, int taskNum, boolean status){
-        Student student = studentRepository.findById(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));
+        Student student = studentRepositoryInMemory.findById(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));
 
         student.updateTasks(taskNum, status);
-        studentRepository.updateStudent(student);
+        studentRepositoryInMemory.updateStudent(student);
     }
 
     public Optional<Student> getStudentById(int studentId) {
-        return studentRepository.findById(studentId);
+        return studentRepositoryInMemory.findById(studentId);
     }
 
     public List<Student> getAllStudents() {
-        return new ArrayList<>(studentRepository.findAll());
+        return new ArrayList<>(studentRepositoryInMemory.findAll());
     }
 
     public List<Student> getStudentsByGroup(int groupId) {
-        Group group = groupRepository.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
+        Group group = groupRepositoryInMemory.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
         return group.getStudentsList();
     }
 }

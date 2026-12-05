@@ -2,8 +2,8 @@ package ru.vsu.cs.mokrushin_k_a;
 
 import ru.vsu.cs.mokrushin_k_a.controller.CmdController;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
-import ru.vsu.cs.mokrushin_k_a.repository.GroupRepository;
-import ru.vsu.cs.mokrushin_k_a.repository.StudentRepository;
+import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryInMemory;
+import ru.vsu.cs.mokrushin_k_a.repository.studentRep.StudentRepositoryInMemory;
 import ru.vsu.cs.mokrushin_k_a.service.GroupService;
 import ru.vsu.cs.mokrushin_k_a.service.StudentService;
 
@@ -17,16 +17,16 @@ public class Main {
             System.setErr(new PrintStream(System.err, true, StandardCharsets.UTF_8));
             String studentsFilePath = "src/data/studentRepository.csv";
             String groupsFilePath = "src/data/groupRepository.csv";
-            StudentRepository studentRepository = new StudentRepository(studentsFilePath);
-            GroupRepository groupRepository = new GroupRepository(groupsFilePath);
+            StudentRepositoryInMemory studentRepositoryInMemory = new StudentRepositoryInMemory(studentsFilePath);
+            GroupRepositoryInMemory groupRepositoryInMemory = new GroupRepositoryInMemory(groupsFilePath);
 
-            for (Student student : studentRepository.findAll()) {
-                groupRepository.findGroupById(student.getGroupId())
+            for (Student student : studentRepositoryInMemory.findAll()) {
+                groupRepositoryInMemory.findGroupById(student.getGroupId())
                         .ifPresent(group -> group.addStudent(student));
             }
 
-            StudentService studentService = new StudentService(studentRepository, groupRepository);
-            GroupService groupService = new GroupService(groupRepository);
+            StudentService studentService = new StudentService(studentRepositoryInMemory, groupRepositoryInMemory);
+            GroupService groupService = new GroupService(groupRepositoryInMemory);
             Scanner scanner = new Scanner(System.in);
             CmdController controller = new CmdController(studentService, groupService, scanner);
             controller.run();

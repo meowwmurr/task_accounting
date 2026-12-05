@@ -1,4 +1,4 @@
-package ru.vsu.cs.mokrushin_k_a.repository;
+package ru.vsu.cs.mokrushin_k_a.repository.studentRep;
 
 import ru.vsu.cs.mokrushin_k_a.exception.InvalidDataException;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
@@ -8,12 +8,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 
-public class StudentRepository {
+public class StudentRepositoryInMemory {
     private int nextId = 1;
     private final Map<Integer, Student> students = new HashMap<>();
     private final String filePath;
 
-    public StudentRepository(String filePath){
+    public StudentRepositoryInMemory(String filePath){
         this.filePath = filePath;
         load();
     }

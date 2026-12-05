@@ -3,13 +3,10 @@ package ru.vsu.cs.mokrushin_k_a.controller;
 import ru.vsu.cs.mokrushin_k_a.exception.BusinessException;
 import ru.vsu.cs.mokrushin_k_a.model.Group;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
-import ru.vsu.cs.mokrushin_k_a.repository.GroupRepository;
-import ru.vsu.cs.mokrushin_k_a.repository.StudentRepository;
 import ru.vsu.cs.mokrushin_k_a.service.GroupService;
 import ru.vsu.cs.mokrushin_k_a.service.StudentService;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Scanner;
 
 public class CmdController {
