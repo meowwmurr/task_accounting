@@ -9,7 +9,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-public class GroupRepositoryInMemory {
+public class GroupRepositoryInMemory implements GroupRepository{
     private int nextIdGroup = 1;
     private final Map<Integer, Group> groups = new HashMap<>();
     private final String filePath;
@@ -59,6 +59,7 @@ public class GroupRepositoryInMemory {
         }
     }
 
+    @Override
     public void addGroupToRep(Group group){
         if(group == null){
             throw new InvalidDataException("Group can't be null");
@@ -70,6 +71,7 @@ public class GroupRepositoryInMemory {
         save();
     }
 
+    @Override
     public void deleteGroupById(int groupId) {
         Group group = groups.get(groupId);
         if (group == null) {
@@ -82,14 +84,17 @@ public class GroupRepositoryInMemory {
         save();
     }
 
+    @Override
     public Optional<Group> findGroupById(int id){
         return Optional.ofNullable(groups.get(id));
     }
 
+    @Override
     public List<Group> findAll() {
         return new ArrayList<>(groups.values());
     }
 
+    @Override
     public void updateGroup(Group group){
         if(group == null){
             throw new InvalidDataException("Group can't be null");

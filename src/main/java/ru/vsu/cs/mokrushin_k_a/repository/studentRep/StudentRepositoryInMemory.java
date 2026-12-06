@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 
-public class StudentRepositoryInMemory {
+public class StudentRepositoryInMemory implements StudentRepository{
     private int nextId = 1;
     private final Map<Integer, Student> students = new HashMap<>();
     private final String filePath;
@@ -66,6 +66,7 @@ public class StudentRepositoryInMemory {
         }
     }
 
+    @Override
     public void addStudentToRep(Student student){
         if (student == null){
             throw new InvalidDataException("Student can't be null");
@@ -77,12 +78,14 @@ public class StudentRepositoryInMemory {
         save();
     }
 
+    @Override
     public void deleteStudentFromRepo(Student student){
         if (student == null) throw new IllegalArgumentException();
-        students.remove(student.getStudentId(), student);
+        students.remove(student.getStudentId());
         save();
     }
 
+    @Override
     public void updateStudent(Student student){
         if(student == null){
             throw new InvalidDataException("Student can't be null");
@@ -92,10 +95,12 @@ public class StudentRepositoryInMemory {
         save();
     }
 
+    @Override
     public Optional<Student> findById(int id){
         return Optional.ofNullable(students.get(id));
     }
 
+    @Override
     public List<Student> findAll(){
         return new ArrayList<>(students.values());
     }

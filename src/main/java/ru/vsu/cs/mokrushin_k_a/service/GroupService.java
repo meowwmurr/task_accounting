@@ -4,47 +4,47 @@ import ru.vsu.cs.mokrushin_k_a.exception.BusinessException;
 import ru.vsu.cs.mokrushin_k_a.exception.GroupNotFoundException;
 import ru.vsu.cs.mokrushin_k_a.model.Group;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
-import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryInMemory;
+import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryH2Impl;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public class GroupService {
-    private final GroupRepositoryInMemory groupRepositoryInMemory;
+    private final GroupRepositoryH2Impl groupRepositoryH2Impl;
 
-    public GroupService(GroupRepositoryInMemory groupRepositoryInMemory) {
-        this.groupRepositoryInMemory = groupRepositoryInMemory;
+    public GroupService(GroupRepositoryH2Impl groupRepositoryH2Impl) {
+        this.groupRepositoryH2Impl = groupRepositoryH2Impl;
     }
 
     public void createGroup(int courseNum, String groupName){
         if (courseNum < 1 || courseNum > 6){throw new BusinessException("Invalid course number");
         }
-        Group group = new Group(courseNum, groupRepositoryInMemory.generateId(), groupName);
-        groupRepositoryInMemory.addGroupToRep(group);
+        Group group = new Group(courseNum, groupRepositoryH2Impl.generateId(), groupName);
+        groupRepositoryH2Impl.addGroupToRep(group);
     }
 
     public void deleteGroup(int groupId){
-        Group group = groupRepositoryInMemory.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
+        Group group = groupRepositoryH2Impl.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
 
         if(!group.isEmpty()){throw new BusinessException("Can't delete a non-empty group. Expel students first.");}
-        groupRepositoryInMemory.deleteGroupById(groupId);
+        groupRepositoryH2Impl.deleteGroupById(groupId);
     }
 
     public Optional<Group> getGroupById(int groupId){
-        return groupRepositoryInMemory.findGroupById(groupId);
+        return groupRepositoryH2Impl.findGroupById(groupId);
     }
 
     public List<Group> getAllGroups() {
-        return new ArrayList<>(groupRepositoryInMemory.findAll());
+        return new ArrayList<>(groupRepositoryH2Impl.findAll());
     }
 
     public List<Group> getGroupsByCourse(int courseNumber) {
-        return groupRepositoryInMemory.findGroupsByCourse(courseNumber);
+        return groupRepositoryH2Impl.findGroupsByCourse(courseNumber);
     }
 
     public List<Student> getStudentsFromGroup(int groupId){
-        Group group = groupRepositoryInMemory.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
+        Group group = groupRepositoryH2Impl.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
         return group.getStudentsList();
     }
 }
