@@ -22,26 +22,17 @@ public class StudentService {
     }
 
     public void addStudent(String fullName, int groupId){
-        Group group = groupRepositoryH2Impl.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
         Student student = new Student(fullName, groupId, studentRepositoryH2Impl.generateId(), new HashMap<>());
-
         studentRepositoryH2Impl.addStudentToRep(student);
-        group.addStudent(student);
-        groupRepositoryH2Impl.updateGroup(group);
     }
 
     public void deleteStudent(int studentId){
             Student student = studentRepositoryH2Impl.findById(studentId).orElseThrow(() -> new IllegalArgumentException(String.valueOf(studentId)));
-            Group group = groupRepositoryH2Impl.findGroupById(student.getGroupId()).orElseThrow(() -> new IllegalArgumentException(String.valueOf(student.getGroupId())));
-
-            group.deleteStudent(student);
             studentRepositoryH2Impl.deleteStudentFromRepo(student);
-            groupRepositoryH2Impl.updateGroup(group);
     }
 
     public void updateTaskStatus(int studentId, int taskNum, boolean status){
         Student student = studentRepositoryH2Impl.findById(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));
-
         student.updateTasks(taskNum, status);
         studentRepositoryH2Impl.updateStudent(student);
     }
@@ -55,7 +46,7 @@ public class StudentService {
     }
 
     public List<Student> getStudentsByGroup(int groupId) {
-        Group group = groupRepositoryH2Impl.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
-        return group.getStudentsList();
+        groupRepositoryH2Impl.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
+        return studentRepositoryH2Impl.findByGroupId(groupId);
     }
 }

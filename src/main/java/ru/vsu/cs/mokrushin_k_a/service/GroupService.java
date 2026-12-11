@@ -5,6 +5,7 @@ import ru.vsu.cs.mokrushin_k_a.exception.GroupNotFoundException;
 import ru.vsu.cs.mokrushin_k_a.model.Group;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
 import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryH2Impl;
+import ru.vsu.cs.mokrushin_k_a.repository.studentRep.StudentRepositoryH2Impl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,9 +13,11 @@ import java.util.Optional;
 
 public class GroupService {
     private final GroupRepositoryH2Impl groupRepositoryH2Impl;
+    private final StudentRepositoryH2Impl studentRepositoryH2Impl;
 
-    public GroupService(GroupRepositoryH2Impl groupRepositoryH2Impl) {
+    public GroupService(GroupRepositoryH2Impl groupRepositoryH2Impl, StudentRepositoryH2Impl studentRepositoryH2Impl) {
         this.groupRepositoryH2Impl = groupRepositoryH2Impl;
+        this.studentRepositoryH2Impl = studentRepositoryH2Impl;
     }
 
     public void createGroup(int courseNum, String groupName){
@@ -44,7 +47,7 @@ public class GroupService {
     }
 
     public List<Student> getStudentsFromGroup(int groupId){
-        Group group = groupRepositoryH2Impl.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
-        return group.getStudentsList();
+        groupRepositoryH2Impl.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
+        return studentRepositoryH2Impl.findByGroupId(groupId);
     }
 }

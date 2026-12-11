@@ -11,11 +11,19 @@ public class Group {
     private final int courseNumber;
     private final String groupName;
     private final List<Student> studentsList = new ArrayList<>();
+    private int studentsCount;
 
     public Group(int courseNumber, int groupId, String groupName){
         this.courseNumber = courseNumber;
         this.groupId = groupId;
         this.groupName = groupName;
+    }
+
+    public Group(int courseNumber, int groupId, String groupName, int studentsCount){
+        this.courseNumber = courseNumber;
+        this.groupId = groupId;
+        this.groupName = groupName;
+        this.studentsCount = studentsCount;
     }
 
     public int getGroupId(){
@@ -34,6 +42,7 @@ public class Group {
         }
 
         studentsList.add(student);
+        this.studentsCount++;
     }
 
     public void deleteStudent(Student student) {
@@ -46,6 +55,8 @@ public class Group {
         if (!studentsList.remove(student)) {
             throw new InvalidDataException("Student is not in this group");
         }
+
+        this.studentsCount--;
     }
 
     public List<Student> getStudentsList(){
@@ -61,11 +72,11 @@ public class Group {
     }
 
     public int getStudentsCount(){
-        return studentsList.size();
+        return studentsCount;
     }
 
     public boolean isEmpty(){
-        return studentsList.isEmpty();
+        return studentsCount == 0;
     }
 
     @Override
@@ -88,7 +99,7 @@ public class Group {
                 "{id = " + groupId +
                 ", name = '" + groupName + '\'' +
                 ", course = " + courseNumber +
-                ", studentsCount = " + getStudentsCount() +
+                ", studentsCount = " + studentsCount +
                 "}";
     }
 }

@@ -74,7 +74,14 @@ public class StudentRepositoryH2Impl implements StudentRepository{
             preparedStatement.setBoolean(6, student.taskStatus(3));
             preparedStatement.executeUpdate();
         } catch (SQLException e){
-            throw new RuntimeException("Ошибка добавления студента в репу", e);
+            if ("23505".equals(e.getSQLState())){
+                throw new InvalidDataException("Студент с id " + student.getStudentId() + " уже существует");
+            }
+            if ("23506".equals(e.getSQLState())){
+                throw new InvalidDataException("Группы с id  " + student.getGroupId() + " не существует");
+            }
+
+            throw new RuntimeException("Ошибка доюбавления студента в БД", e);
         }
     }
 
@@ -119,6 +126,9 @@ public class StudentRepositoryH2Impl implements StudentRepository{
                 throw new InvalidDataException("Студент с id " + student.getStudentId() + " не найден");
             }
         } catch (SQLException e) {
+            if("23506".equals(e.getSQLState())){
+                throw new InvalidDataException("Нельзя обновить студента: группы с id " + student.getGroupId() + " не существует");
+            }
             throw new RuntimeException("Ошибка обновления студента с id " + student.getStudentId() + "в репозитории" ,e);
         }
     }
@@ -145,7 +155,9 @@ public class StudentRepositoryH2Impl implements StudentRepository{
 
     @Override
     public List<Student> findAll() {
-        String sql = "SELECT student_id, name, group_id, task1, task2, task3 FROM students";
+        String sql = """
+        SELECT student_id, name, group_id, task1, task2, task3 FROM students
+        """;
 
         List<Student> res = new ArrayList<>();
         try (Connection connection = getConnection();
@@ -159,6 +171,26 @@ public class StudentRepositoryH2Impl implements StudentRepository{
             throw new RuntimeException("Ошибка вывода студентов");
         }
 
+        return res;
+    }
+
+    public List<Student> findByGroupId(int groupId) {
+        String sql = """
+                SELECT * FROM students WHERE group_id = ?
+                """;
+
+        List<Student> res = new ArrayList<>();
+        try (Connection connection = getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            preparedStatement.setInt(1, groupId);
+            try (ResultSet rs = preparedStatement.executeQuery()) {
+                while (rs.next()) {
+                    res.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Ошибка поиска студентов группы", e);
+        }
         return res;
     }
 
