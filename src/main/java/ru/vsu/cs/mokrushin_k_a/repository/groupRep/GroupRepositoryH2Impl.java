@@ -44,6 +44,7 @@ public class GroupRepositoryH2Impl implements GroupRepository{
         int course = rs.getInt("course");
         String name = rs.getString("group_name");
         int count = rs.getInt("students_count");
+
         return new Group(course, id, name, count);
     }
 
