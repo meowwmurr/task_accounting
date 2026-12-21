@@ -1,0 +1,35 @@
+2026-12-11 04:24:37.174112+03:00 database: wrong user or password; user: ""
+org.h2.message.DbException: Неверное имя пользователя или пароль
+Wrong user name or password [28000-224]
+	at org.h2.message.DbException.get(DbException.java:223)
+	at org.h2.message.DbException.get(DbException.java:199)
+	at org.h2.message.DbException.get(DbException.java:188)
+	at org.h2.engine.Engine.openSession(Engine.java:154)
+	at org.h2.engine.Engine.openSession(Engine.java:222)
+	at org.h2.engine.Engine.createSession(Engine.java:201)
+	at org.h2.engine.SessionRemote.connectEmbeddedOrServer(SessionRemote.java:343)
+	at org.h2.jdbc.JdbcConnection.<init>(JdbcConnection.java:125)
+	at org.h2.Driver.connect(Driver.java:59)
+	at java.sql/java.sql.DriverManager.getConnection(DriverManager.java:682)
+	at java.sql/java.sql.DriverManager.getConnection(DriverManager.java:253)
+	at ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryH2Impl.getConnection(GroupRepositoryH2Impl.java:23)
+	at ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryH2Impl.createTable(GroupRepositoryH2Impl.java:34)
+	at ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryH2Impl.<init>(GroupRepositoryH2Impl.java:18)
+	at ru.vsu.cs.mokrushin_k_a.Main.main(Main.java:29)
+Caused by: org.h2.jdbc.JdbcSQLInvalidAuthorizationSpecException: Неверное имя пользователя или пароль
+Wrong user name or password [28000-224]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:522)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:489)
+	... 15 more
+2026-12-11 04:44:38.520226+03:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Столбец "students_count" не найден
+Column "students_count" not found [42122-224]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:514)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:489)
+	at org.h2.message.DbException.get(DbException.java:223)
+	at org.h2.message.DbException.get(DbException.java:199)
+	at org.h2.jdbc.JdbcResultSet.getColumnIndex(JdbcResultSet.java:3492)
+	at org.h2.jdbc.JdbcResultSet.getInt(JdbcResultSet.java:337)
+	at ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryH2Impl.mapRow(GroupRepositoryH2Impl.java:46)
+	at ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryH2Impl.findAll(GroupRepositoryH2Impl.java:157)
+	at ru.vsu.cs.mokrushin_k_a.Main.main(Main.java:33)

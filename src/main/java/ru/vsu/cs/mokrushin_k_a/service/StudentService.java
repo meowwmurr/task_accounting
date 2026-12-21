@@ -1,52 +1,54 @@
 package ru.vsu.cs.mokrushin_k_a.service;
 
+import org.springframework.stereotype.Service;
 import ru.vsu.cs.mokrushin_k_a.exception.GroupNotFoundException;
 import ru.vsu.cs.mokrushin_k_a.exception.StudentNotFoundException;
-import ru.vsu.cs.mokrushin_k_a.model.Group;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
-import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryH2Impl;
-import ru.vsu.cs.mokrushin_k_a.repository.studentRep.StudentRepositoryH2Impl;
+import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepository;
+import ru.vsu.cs.mokrushin_k_a.repository.studentRep.StudentRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
+@Service
 public class StudentService {
-    private final StudentRepositoryH2Impl studentRepositoryH2Impl;
-    private final GroupRepositoryH2Impl groupRepositoryH2Impl;
+    private final StudentRepository studentRepository;
+    private final GroupRepository groupRepository;
 
-    public StudentService(StudentRepositoryH2Impl studentRepositoryH2Impl, GroupRepositoryH2Impl groupRepositoryH2Impl){
-        this.studentRepositoryH2Impl = studentRepositoryH2Impl;
-        this.groupRepositoryH2Impl = groupRepositoryH2Impl;
+    public StudentService(StudentRepository studentRepository, GroupRepository groupRepository){
+        this.studentRepository = studentRepository;
+        this.groupRepository = groupRepository;
     }
 
     public void addStudent(String fullName, int groupId){
-        Student student = new Student(fullName, groupId, studentRepositoryH2Impl.generateId(), new HashMap<>());
-        studentRepositoryH2Impl.addStudentToRep(student);
+        groupRepository.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
+        Student student = new Student(fullName, groupId, studentRepository.generateId(), new HashMap<>());
+        studentRepository.addStudentToRep(student);
     }
 
     public void deleteStudent(int studentId){
-            Student student = studentRepositoryH2Impl.findById(studentId).orElseThrow(() -> new IllegalArgumentException(String.valueOf(studentId)));
-            studentRepositoryH2Impl.deleteStudentFromRepo(student);
+        Student student = studentRepository.findById(studentId).orElseThrow(() -> new IllegalArgumentException(String.valueOf(studentId)));
+        studentRepository.deleteStudentFromRepo(student);
     }
 
     public void updateTaskStatus(int studentId, int taskNum, boolean status){
-        Student student = studentRepositoryH2Impl.findById(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));
+        Student student = studentRepository.findById(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));
         student.updateTasks(taskNum, status);
-        studentRepositoryH2Impl.updateStudent(student);
+        studentRepository.updateStudent(student);
     }
 
     public Optional<Student> getStudentById(int studentId) {
-        return studentRepositoryH2Impl.findById(studentId);
+        return studentRepository.findById(studentId);
     }
 
     public List<Student> getAllStudents() {
-        return new ArrayList<>(studentRepositoryH2Impl.findAll());
+        return studentRepository.findAll();
     }
 
     public List<Student> getStudentsByGroup(int groupId) {
-        groupRepositoryH2Impl.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
-        return studentRepositoryH2Impl.findByGroupId(groupId);
+        groupRepository.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
+        return studentRepository.findByGroupId(groupId);
     }
 }

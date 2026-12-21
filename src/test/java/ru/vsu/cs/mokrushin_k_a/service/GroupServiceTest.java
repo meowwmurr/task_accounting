@@ -4,37 +4,42 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import ru.vsu.cs.mokrushin_k_a.model.Group;
 import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryInMemory;
-
-import static org.junit.jupiter.api.Assertions.*;
+import ru.vsu.cs.mokrushin_k_a.repository.studentRep.StudentRepository;
 
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+
 class GroupServiceTest {
+
     @TempDir
     Path tempDir;
 
     @Test
-    void createGroup(){
+    void createGroup() {
         String groupFile = tempDir.resolve("groupFile.txt").toString();
+        GroupRepositoryInMemory groupRepo = new GroupRepositoryInMemory(groupFile);
+        StudentRepository studentRepo = mock(StudentRepository.class);
 
-        GroupRepositoryInMemory groupRepositoryInMemory = new GroupRepositoryInMemory(groupFile);
-        GroupService groupService = new GroupService(groupRepositoryInMemory);
+        GroupService groupService = new GroupService(groupRepo, studentRepo);
 
         groupService.createGroup(1, "ПИ-201");
-        assertEquals(1, groupRepositoryInMemory.findAll().size());
+        assertEquals(1, groupRepo.findAll().size());
     }
 
     @Test
-    void deleteGroup(){
+    void deleteGroup() {
         String groupFile = tempDir.resolve("groupFile.txt").toString();
+        GroupRepositoryInMemory groupRepo = new GroupRepositoryInMemory(groupFile);
+        StudentRepository studentRepo = mock(StudentRepository.class);
 
-        GroupRepositoryInMemory groupRepositoryInMemory = new GroupRepositoryInMemory(groupFile);
-        GroupService groupService = new GroupService(groupRepositoryInMemory);
+        GroupService groupService = new GroupService(groupRepo, studentRepo);
 
         groupService.createGroup(1, "ПИ-201");
-        Group group = groupRepositoryInMemory.findAll().getFirst();
+        Group group = groupRepo.findAll().getFirst();
 
         groupService.deleteGroup(group.getGroupId());
-        assertEquals(0, groupRepositoryInMemory.findAll().size());
+        assertEquals(0, groupRepo.findAll().size());
     }
 }

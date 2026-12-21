@@ -1,21 +1,23 @@
 package ru.vsu.cs.mokrushin_k_a.service;
 
+import org.springframework.stereotype.Service;
 import ru.vsu.cs.mokrushin_k_a.exception.BusinessException;
 import ru.vsu.cs.mokrushin_k_a.exception.GroupNotFoundException;
 import ru.vsu.cs.mokrushin_k_a.model.Group;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
-import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepositoryH2Impl;
-import ru.vsu.cs.mokrushin_k_a.repository.studentRep.StudentRepositoryH2Impl;
+import ru.vsu.cs.mokrushin_k_a.repository.groupRep.GroupRepository;
+import ru.vsu.cs.mokrushin_k_a.repository.studentRep.StudentRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Service
 public class GroupService {
-    private final GroupRepositoryH2Impl groupRepositoryH2Impl;
-    private final StudentRepositoryH2Impl studentRepositoryH2Impl;
+    private final GroupRepository groupRepositoryH2Impl;
+    private final StudentRepository studentRepositoryH2Impl;
 
-    public GroupService(GroupRepositoryH2Impl groupRepositoryH2Impl, StudentRepositoryH2Impl studentRepositoryH2Impl) {
+    public GroupService(GroupRepository groupRepositoryH2Impl, StudentRepository studentRepositoryH2Impl) {
         this.groupRepositoryH2Impl = groupRepositoryH2Impl;
         this.studentRepositoryH2Impl = studentRepositoryH2Impl;
     }

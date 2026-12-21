@@ -1,212 +1,157 @@
 package ru.vsu.cs.mokrushin_k_a.repository.studentRep;
 
+import jakarta.annotation.PostConstruct;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
 import ru.vsu.cs.mokrushin_k_a.exception.InvalidDataException;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
 
-import java.sql.*;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-public class StudentRepositoryH2Impl implements StudentRepository{
-    private final String url;
-    private int nextId = 1;
+@Repository
+public class StudentRepositoryH2Impl implements StudentRepository {
 
-    public StudentRepositoryH2Impl(String url){
-        this.url = url;
-        createTable();
-        initNextId();
+    private final NamedParameterJdbcTemplate jdbcTemplate;
+    private int nextId;
+
+    public StudentRepositoryH2Impl(NamedParameterJdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
-    private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(url);
-    }
-
-    private void createTable(){
-        String sql = """
-                CREATE TABLE IF NOT EXISTS students (
-                    student_id INT PRIMARY KEY,
-                    name VARCHAR(36) NOT NULL,
-                    group_id INT NOT NULL,
-                    task1 BOOLEAN NOT NULL DEFAULT FALSE,
-                    task2 BOOLEAN NOT NULL DEFAULT FALSE,
-                    task3 BOOLEAN NOT NULL DEFAULT FALSE,
-                    CONSTRAINT student_group FOREIGN KEY (group_id) REFERENCES groups(group_id)
-                );
-                """;
-        try (Connection connection = getConnection();
-            Statement statement = connection.createStatement();){
-            statement.execute(sql);
-        } catch (SQLException e){
-            throw  new RuntimeException("Ошибка создания таблицы H2 (student)");
-        }
-    }
-
-    private Student mapRow(ResultSet rs) throws SQLException{
-        int id = rs.getInt("student_id");
-        String name = rs.getString("name");
-        int groupId = rs.getInt("group_id");
-        HashMap<Integer, Boolean> tasks = new HashMap<>();
+    private final RowMapper<Student> rowMapper = (rs, rowNum) -> {
+        Map<Integer, Boolean> tasks = new HashMap<>();
         tasks.put(1, rs.getBoolean("task1"));
         tasks.put(2, rs.getBoolean("task2"));
         tasks.put(3, rs.getBoolean("task3"));
 
-        return new Student(name, groupId, id, tasks);
-    }
+        return new Student(
+                rs.getString("name"),
+                rs.getInt("group_id"),
+                rs.getInt("student_id"),
+                tasks
+        );
+    };
 
+    @PostConstruct
+    private void initNextId() {
+        Integer max = jdbcTemplate.queryForObject(
+                "SELECT COALESCE(MAX(student_id), 0) + 1 FROM students",
+                Map.of(),
+                Integer.class
+        );
+        this.nextId = (max != null) ? max : 1;
+    }
 
     @Override
     public void addStudentToRep(Student student) {
-        if (student == null){throw new InvalidDataException("Студент не может быть null");
+        if (student == null) {
+            throw new InvalidDataException("Студент не может быть null");
         }
-        String sql = """
-                INSERT INTO students (student_id, name, group_id, task1, task2, task3)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """;
-        try (Connection connection = getConnection();
-        PreparedStatement preparedStatement = connection.prepareStatement(sql)){
-            preparedStatement.setInt(1, student.getStudentId());
-            preparedStatement.setString(2, student.getFullName());
-            preparedStatement.setInt(3, student.getGroupId());
-            preparedStatement.setBoolean(4, student.taskStatus(1));
-            preparedStatement.setBoolean(5, student.taskStatus(2));
-            preparedStatement.setBoolean(6, student.taskStatus(3));
-            preparedStatement.executeUpdate();
-        } catch (SQLException e){
-            if ("23505".equals(e.getSQLState())){
-                throw new InvalidDataException("Студент с id " + student.getStudentId() + " уже существует");
-            }
-            if ("23506".equals(e.getSQLState())){
-                throw new InvalidDataException("Группы с id  " + student.getGroupId() + " не существует");
-            }
 
-            throw new RuntimeException("Ошибка доюбавления студента в БД", e);
+        var sql = """
+                INSERT INTO students (student_id, name, group_id, task1, task2, task3)
+                VALUES (:student_id, :name, :group_id, :task1, :task2, :task3)
+                """;
+
+        var params = Map.of(
+                "student_id", student.getStudentId(),
+                "name", student.getFullName(),
+                "group_id", student.getGroupId(),
+                "task1", student.taskStatus(1),
+                "task2", student.taskStatus(2),
+                "task3", student.taskStatus(3)
+        );
+
+        try {
+            jdbcTemplate.update(sql, params);
+        } catch (DuplicateKeyException e) {
+            throw new InvalidDataException("Студент с id " + student.getStudentId() + " уже существует");
+        } catch (DataIntegrityViolationException e) {
+            throw new InvalidDataException("Группы с id " + student.getGroupId() + " не существует");
         }
     }
 
     @Override
     public void deleteStudentFromRepo(Student student) {
-        if (student == null){throw new InvalidDataException("Студент не может быть null");}
-        String sql = """
+        if (student == null) {
+            throw new InvalidDataException("Студент не может быть null");
+        }
+
+        var sql = """
                 DELETE FROM students
-                WHERE student_id = ?
+                WHERE student_id = :student_id
                 """;
-        try(Connection connection = getConnection(); PreparedStatement preparedStatement = connection.prepareStatement(sql)){
-            preparedStatement.setInt(1, student.getStudentId());
-            int rows = preparedStatement.executeUpdate();
-            if (rows == 0) {
-                throw new InvalidDataException("Студент с id " + student.getStudentId() + " не найден");
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Ошибка удаления студента из репы", e);
+
+        var rows = jdbcTemplate.update(sql, Map.of("student_id", student.getStudentId()));
+        if (rows == 0) {
+            throw new InvalidDataException("Студент с id " + student.getStudentId() + " не найден");
         }
     }
 
     @Override
     public void updateStudent(Student student) {
-        if (student == null){throw new InvalidDataException("Студент не может быть null");}
+        if (student == null) {
+            throw new InvalidDataException("Студент не может быть null");
+        }
 
-        String sql = """
+        var sql = """
                 UPDATE students
-                SET name = ?, group_id = ?, task1 = ?, task2 = ?, task3 = ?
-                WHERE student_id = ?
+                SET name = :name, group_id = :group_id,
+                    task1 = :task1, task2 = :task2, task3 = :task3
+                WHERE student_id = :student_id
                 """;
 
-        try (Connection connection = getConnection(); PreparedStatement preparedStatement = connection.prepareStatement(sql)){
-            preparedStatement.setString(1, student.getFullName());
-            preparedStatement.setInt(2, student.getGroupId());
-            preparedStatement.setBoolean(3, student.taskStatus(1));
-            preparedStatement.setBoolean(4, student.taskStatus(2));
-            preparedStatement.setBoolean(5, student.taskStatus(3));
-            preparedStatement.setInt(6, student.getStudentId());
+        var params = Map.of(
+                "name", student.getFullName(),
+                "group_id", student.getGroupId(),
+                "task1", student.taskStatus(1),
+                "task2", student.taskStatus(2),
+                "task3", student.taskStatus(3),
+                "student_id", student.getStudentId()
+        );
 
-            int rows = preparedStatement.executeUpdate();
-            if (rows == 0) {
-                throw new InvalidDataException("Студент с id " + student.getStudentId() + " не найден");
-            }
-        } catch (SQLException e) {
-            if("23506".equals(e.getSQLState())){
-                throw new InvalidDataException("Нельзя обновить студента: группы с id " + student.getGroupId() + " не существует");
-            }
-            throw new RuntimeException("Ошибка обновления студента с id " + student.getStudentId() + "в репозитории" ,e);
+        var rows = jdbcTemplate.update(sql, params);
+        if (rows == 0) {
+            throw new InvalidDataException("Студент с id " + student.getStudentId() + " не найден");
         }
     }
 
     @Override
     public Optional<Student> findById(int id) {
-        String sql = """
-                SELECT student_id, name, group_id, task1, task2, task3 FROM students
-                WHERE student_id = ?
+        var sql = """
+                SELECT student_id, name, group_id, task1, task2, task3
+                FROM students
+                WHERE student_id = :id
                 """;
-        try (Connection connection = getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)){
-            preparedStatement.setInt(1, id);
-            try(ResultSet rs = preparedStatement.executeQuery()){
-                if(rs.next()){
-                    return Optional.of(mapRow(rs));
-                }
-                return Optional.empty();
-            }
-        } catch (SQLException e){
-            throw new RuntimeException("Ошибка вывода студента");
-        }
+
+        return jdbcTemplate.query(sql, Map.of("id", id), rowMapper)
+                .stream().findAny();
     }
 
     @Override
     public List<Student> findAll() {
-        String sql = """
-        SELECT student_id, name, group_id, task1, task2, task3 FROM students
-        """;
+        var sql = """
+                SELECT student_id, name, group_id, task1, task2, task3
+                FROM students
+                """;
 
-        List<Student> res = new ArrayList<>();
-        try (Connection connection = getConnection();
-            Statement statement = connection.createStatement();
-            ResultSet rs = statement.executeQuery(sql);){
-            while (rs.next()){
-                res.add(mapRow(rs));
-            }
-
-        } catch (SQLException e){
-            throw new RuntimeException("Ошибка вывода студентов");
-        }
-
-        return res;
+        return jdbcTemplate.query(sql, rowMapper);
     }
 
     public List<Student> findByGroupId(int groupId) {
-        String sql = """
-                SELECT * FROM students WHERE group_id = ?
+        var sql = """
+                SELECT student_id, name, group_id, task1, task2, task3
+                FROM students
+                WHERE group_id = :group_id
                 """;
 
-        List<Student> res = new ArrayList<>();
-        try (Connection connection = getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-            preparedStatement.setInt(1, groupId);
-            try (ResultSet rs = preparedStatement.executeQuery()) {
-                while (rs.next()) {
-                    res.add(mapRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Ошибка поиска студентов группы", e);
-        }
-        return res;
-    }
-
-    private void initNextId(){
-        String sql = """
-                SELECT COALESCE(MAX(student_id), 0) + 1 FROM students
-                """;
-        try (Connection connection = getConnection();
-        Statement statement = connection.createStatement();
-        ResultSet rs = statement.executeQuery(sql)){
-            if(rs.next()){
-                nextId = rs.getInt(1);
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Ошибка инициализации id студента");
-        }
+        return jdbcTemplate.query(sql, Map.of("group_id", groupId), rowMapper);
     }
 
     @Override

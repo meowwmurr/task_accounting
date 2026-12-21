@@ -18,4 +18,6 @@ public interface StudentRepository {
     List<Student> findAll();
 
     int generateId();
+
+    List<Student> findByGroupId(int groupId);
 }
