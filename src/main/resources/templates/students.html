@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Студенты — Учёт задач студентов</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <a href="/" class="brand"><span class="brand-icon">УЗ</span><span>Учёт задач</span></a>
+        <div class="sidebar-label">МЕНЮ</div>
+        <nav class="navigation">
+            <a href="/" class="nav-link"><span>⌂</span> Главная</a>
+            <a href="/students" class="nav-link active"><span>▤</span> Студенты</a>
+            <a href="/groups" class="nav-link"><span>▣</span> Учебные группы</a>
+        </nav>
+        <div class="sidebar-footer"><span class="status-dot"></span>Система учёта<span class="version">v1.0</span></div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">Рабочее пространство / Студенты</div>
+                <h1>Студенты и задачи</h1>
+            </div>
+            <div class="topbar-right"><span class="date-label">Управление успеваемостью</span><div class="user-avatar">УЗ</div></div>
+        </header>
+
+        <section class="management-section">
+            <div class="section-heading">
+                <div><span class="eyebrow">УЧЁТ ВЫПОЛНЕНИЯ</span><h2>Список студентов</h2></div>
+                <span class="total-label">Показано: <strong th:text="${students.size()}">0</strong></span>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="form-card">
+                <div class="form-card-heading">
+                    <div class="form-card-icon blue">＋</div>
+                    <div><h3>Добавить студента</h3><p>Введите ФИО и выберите учебную группу.</p></div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(groups)}" class="empty-inline">
+                    Сначала создайте учебную группу на странице «Учебные группы».
+                    <a href="/groups">Перейти к группам →</a>
+                </div>
+
+                <form th:unless="${#lists.isEmpty(groups)}" th:action="@{/students/add}" method="post" class="inline-form">
+                    <div class="form-group form-group-wide">
+                        <label for="fullName">ФИО студента</label>
+                        <input type="text" id="fullName" name="fullName" placeholder="Иванов Иван Иванович" required maxlength="150">
+                    </div>
+                    <div class="form-group">
+                        <label for="groupId">Учебная группа</label>
+                        <select id="groupId" name="groupId" required>
+                            <option th:each="group : ${groups}"
+                                    th:value="${group.groupId}"
+                                    th:text="|${group.groupName} — ${group.courseNumber} курс|">
+                            </option>
+                        </select>
+                    </div>
+                    <button type="submit" class="primary-button">Добавить студента</button>
+                </form>
+            </div>
+
+            <div class="filter-card">
+                <form th:action="@{/students}" method="get" class="filter-form">
+                    <div class="form-group">
+                        <label for="filterGroup">Фильтр по группе</label>
+                        <select id="filterGroup" name="groupId">
+                            <option value="">Все группы</option>
+                            <option th:each="group : ${groups}"
+                                    th:value="${group.groupId}"
+                                    th:text="${group.groupName}"
+                                    th:selected="${selectedGroupId != null and selectedGroupId == group.groupId}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group form-group-wide">
+                        <label for="searchName">Поиск по ФИО</label>
+                        <input type="search" id="searchName" name="name" th:value="${searchName}" placeholder="Введите фамилию или имя">
+                    </div>
+                    <button type="submit" class="secondary-button">Применить</button>
+                    <a href="/students" class="reset-link">Сбросить</a>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table students-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th><th>ФИО студента</th><th>Группа</th>
+                        <th>Задача 1</th><th>Задача 2</th><th>Задача 3</th><th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="student : ${students}">
+                        <td class="muted-cell" th:text="${student.studentId}">1</td>
+                        <td class="primary-cell name-cell" th:text="${student.fullName}">Иванов Иван</td>
+                        <td th:text="${groupNames[student.groupId] != null ? groupNames[student.groupId] : '—'}">ПИ-21</td>
+
+                        <td>
+                            <form th:action="@{/students/task-status}" method="post" class="task-form">
+                                <input type="hidden" name="studentId" th:value="${student.studentId}">
+                                <input type="hidden" name="taskNumber" value="1">
+                                <input type="hidden" name="status" th:value="${!student.taskStatus(1)}">
+                                <button type="submit" class="task-status" th:classappend="${student.taskStatus(1) ? ' task-done' : ' task-pending'}">
+                                    <span th:text="${student.taskStatus(1) ? 'Сдано' : 'Не сдано'}">Не сдано</span>
+                                    <small th:text="${student.taskStatus(1) ? 'Снять отметку' : 'Отметить'}">Отметить</small>
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{/students/task-status}" method="post" class="task-form">
+                                <input type="hidden" name="studentId" th:value="${student.studentId}">
+                                <input type="hidden" name="taskNumber" value="2">
+                                <input type="hidden" name="status" th:value="${!student.taskStatus(2)}">
+                                <button type="submit" class="task-status" th:classappend="${student.taskStatus(2) ? ' task-done' : ' task-pending'}">
+                                    <span th:text="${student.taskStatus(2) ? 'Сдано' : 'Не сдано'}">Не сдано</span>
+                                    <small th:text="${student.taskStatus(2) ? 'Снять отметку' : 'Отметить'}">Отметить</small>
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{/students/task-status}" method="post" class="task-form">
+                                <input type="hidden" name="studentId" th:value="${student.studentId}">
+                                <input type="hidden" name="taskNumber" value="3">
+                                <input type="hidden" name="status" th:value="${!student.taskStatus(3)}">
+                                <button type="submit" class="task-status" th:classappend="${student.taskStatus(3) ? ' task-done' : ' task-pending'}">
+                                    <span th:text="${student.taskStatus(3) ? 'Сдано' : 'Не сдано'}">Не сдано</span>
+                                    <small th:text="${student.taskStatus(3) ? 'Снять отметку' : 'Отметить'}">Отметить</small>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="actions-cell">
+                            <form th:action="@{/students/delete}" method="post" class="inline-action">
+                                <input type="hidden" name="studentId" th:value="${student.studentId}">
+                                <button type="submit" class="action-button delete-button">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(students)}">
+                        <td colspan="7" class="empty-state">Студенты не найдены. Проверьте фильтр или добавьте нового студента.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint-text">Чтобы изменить статус задачи, нажмите на соответствующую отметку. После отправки формы страница обновится.</p>
+        </section>
+
+        <footer class="footer"><span>Учёт сданных задач © 2026</span><span>Система управления учебными данными</span></footer>
+    </main>
+</div>
+</body>
+</html>

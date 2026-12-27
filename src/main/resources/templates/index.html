@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная — Учёт задач студентов</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <a href="/" class="brand">
+            <span class="brand-icon">УЗ</span>
+            <span>Учёт задач</span>
+        </a>
+
+        <div class="sidebar-label">МЕНЮ</div>
+        <nav class="navigation">
+            <a href="/" class="nav-link active"><span>⌂</span> Главная</a>
+            <a href="/students" class="nav-link"><span>▤</span> Студенты</a>
+            <a href="/groups" class="nav-link"><span>▣</span> Учебные группы</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            Система учёта
+            <span class="version">v1.0</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">Рабочее пространство / Главная</div>
+                <h1>Панель управления</h1>
+            </div>
+            <div class="topbar-right">
+                <span class="date-label">Учёт сданных задач</span>
+                <div class="user-avatar">УЗ</div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="eyebrow">СИСТЕМА УЧЁТА</span>
+                <h2>Учёт успеваемости<br>студентов</h2>
+                <p>Управляйте учебными группами, списками студентов и статусами выполненных задач в одном месте.</p>
+                <a href="/students" class="welcome-button">Перейти к студентам <span>→</span></a>
+            </div>
+            <div class="welcome-decoration" aria-hidden="true">
+                <div class="study-card">
+                    <div class="study-card-top"><span></span><span></span><span></span></div>
+                    <div class="study-card-title">TASK TRACKER</div>
+                    <div class="study-card-line long"></div>
+                    <div class="study-card-line"></div>
+                    <div class="study-card-check">✓</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="statistics">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">ОБЩАЯ ИНФОРМАЦИЯ</span>
+                    <h2>Статистика</h2>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-icon purple">▣</div>
+                    <span class="stat-label">Учебные группы</span>
+                    <strong th:text="${groupCount}">0</strong>
+                    <span class="stat-description">Всего создано групп</span>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon blue">♙</div>
+                    <span class="stat-label">Студенты</span>
+                    <strong th:text="${studentCount}">0</strong>
+                    <span class="stat-description">Всего записей студентов</span>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon orange">✓</div>
+                    <span class="stat-label">Сданные задачи</span>
+                    <strong th:text="${completedTasks}">0</strong>
+                    <span class="stat-description">
+                        Из <span th:text="${possibleTasks}">0</span> возможных отметок
+                    </span>
+                </article>
+            </div>
+        </section>
+
+        <section class="management-section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">БЫСТРЫЙ ДОСТУП</span>
+                    <h2>Управление данными</h2>
+                </div>
+            </div>
+
+            <div class="management-grid">
+                <article class="management-card">
+                    <div class="management-icon blue">♙</div>
+                    <h3>Студенты</h3>
+                    <p>Просмотр списка студентов, добавление и удаление записей, управление статусами трёх задач.</p>
+                    <a href="/students" class="card-link">Открыть студентов →</a>
+                </article>
+                <article class="management-card">
+                    <div class="management-icon purple">▣</div>
+                    <h3>Учебные группы</h3>
+                    <p>Создание учебных групп, просмотр курса и количества студентов, удаление пустых групп.</p>
+                    <a href="/groups" class="card-link">Открыть группы →</a>
+                </article>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>Учёт сданных задач © 2026</span>
+            <span>Система управления учебными данными</span>
+        </footer>
+    </main>
+</div>
+</body>
+</html>

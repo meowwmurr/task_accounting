@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учебные группы — Учёт задач студентов</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <a href="/" class="brand"><span class="brand-icon">УЗ</span><span>Учёт задач</span></a>
+        <div class="sidebar-label">МЕНЮ</div>
+        <nav class="navigation">
+            <a href="/" class="nav-link"><span>⌂</span> Главная</a>
+            <a href="/students" class="nav-link"><span>▤</span> Студенты</a>
+            <a href="/groups" class="nav-link active"><span>▣</span> Учебные группы</a>
+        </nav>
+        <div class="sidebar-footer"><span class="status-dot"></span>Система учёта<span class="version">v1.0</span></div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">Рабочее пространство / Учебные группы</div>
+                <h1>Учебные группы</h1>
+            </div>
+            <div class="topbar-right"><span class="date-label">Управление группами</span><div class="user-avatar">УЗ</div></div>
+        </header>
+
+        <section class="management-section">
+            <div class="section-heading">
+                <div><span class="eyebrow">СТРУКТУРА ОБУЧЕНИЯ</span><h2>Все группы</h2></div>
+                <span class="total-label">Всего: <strong th:text="${groups.size()}">0</strong></span>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="form-card">
+                <div class="form-card-heading">
+                    <div class="form-card-icon purple">＋</div>
+                    <div><h3>Создать учебную группу</h3><p>Укажите номер курса и название новой группы.</p></div>
+                </div>
+                <form th:action="@{/groups/add}" method="post" class="inline-form">
+                    <div class="form-group">
+                        <label for="courseNumber">Номер курса</label>
+                        <select id="courseNumber" name="courseNumber" required>
+                            <option value="" disabled selected>Выберите курс</option>
+                            <option value="1">1 курс</option>
+                            <option value="2">2 курс</option>
+                            <option value="3">3 курс</option>
+                            <option value="4">4 курс</option>
+                            <option value="5">5 курс</option>
+                            <option value="6">6 курс</option>
+                        </select>
+                    </div>
+                    <div class="form-group form-group-wide">
+                        <label for="groupName">Название группы</label>
+                        <input type="text" id="groupName" name="groupName" placeholder="Например, ПИ-21" required maxlength="80">
+                    </div>
+                    <button type="submit" class="primary-button">Добавить группу</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Название группы</th><th>Курс</th><th>Студенты</th><th>Действия</th></tr></thead>
+                    <tbody>
+                    <tr th:each="group : ${groups}">
+                        <td class="muted-cell" th:text="${group.groupId}">1</td>
+                        <td class="primary-cell" th:text="${group.groupName}">ПИ-21</td>
+                        <td><span class="course-badge" th:text="${group.courseNumber} + ' курс'">2 курс</span></td>
+                        <td th:text="${group.studentsCount}">0</td>
+                        <td class="actions-cell">
+                            <a class="action-button view-button" th:href="@{/students(groupId=${group.groupId})}">Студенты</a>
+                            <form th:action="@{/groups/delete}" method="post" class="inline-action">
+                                <input type="hidden" name="groupId" th:value="${group.groupId}">
+                                <button type="submit" class="action-button delete-button">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(groups)}">
+                        <td colspan="5" class="empty-state">Группы пока не созданы. Добавьте первую группу с помощью формы выше.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint-text">Группу можно удалить только после удаления всех студентов из неё.</p>
+        </section>
+
+        <footer class="footer"><span>Учёт сданных задач © 2026</span><span>Система управления учебными данными</span></footer>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Учёт учебных групп, студентов и сданных задач.">
+  <title>Учёт задач</title>
+  <link rel="stylesheet" href="css/blue.css?v=3">
+  <script defer src="js/app.js?v=2"></script>
+</head>
+<body>
+  <span class="route-anchor" id="overview" aria-hidden="true"></span>
+  <span class="route-anchor" id="students" aria-hidden="true"></span>
+  <span class="route-anchor" id="groups" aria-hidden="true"></span>
+  <header class="masthead">
+    <div class="container header-inner">
+      <a class="wordmark" href="#overview">Учёт задач</a>
+      <nav aria-label="Разделы сайта">
+        <a class="nav-overview" href="#overview" aria-current="page">Обзор</a>
+        <a class="nav-students" href="#students">Студенты</a>
+        <a class="nav-groups" href="#groups">Группы</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <noscript><p class="feedback">Включите JavaScript, чтобы загрузить данные и работать с ведомостью.</p></noscript>
+    <p id="feedback" class="feedback" role="status" hidden></p>
+
+    <section class="view overview" id="view-overview" aria-labelledby="overview-title">
+      <div class="page-top">
+        <div>
+          <h1 id="overview-title">Учёт успеваемости</h1>
+          <p>Учебные группы, студенты и отметки о сдаче трёх задач.</p>
+        </div>
+        <a class="primary" href="#students">Перейти к студентам</a>
+      </div>
+
+      <div class="overview-grid">
+        <section class="progress-panel" aria-labelledby="progress-title">
+          <h2 id="progress-title">Сдача задач</h2>
+          <p class="progress-figure"><strong id="completedTasks" class="num">…</strong><span>из <span id="possibleTasks" class="num">…</span> возможных отметок</span></p>
+          <progress id="taskProgress" class="progress-track" value="0" max="1" aria-labelledby="progress-title"></progress>
+          <p id="summaryState" class="panel-note" role="status">Загрузка статистики…</p>
+        </section>
+
+        <section class="counts" aria-labelledby="counts-title">
+          <h2 id="counts-title">Учебные данные</h2>
+          <a class="count-row" href="#groups">
+            <span>Группы</span><strong id="groupCount" class="num">…</strong>
+          </a>
+          <a class="count-row" href="#students">
+            <span>Студенты</span><strong id="studentCount" class="num">…</strong>
+          </a>
+        </section>
+      </div>
+
+      <section class="sheet" aria-labelledby="sheet-title">
+        <div class="sheet-top"><h2 id="sheet-title">Ведомость задач</h2></div>
+        <table class="register overview-register">
+          <thead><tr><th scope="col">Студент</th><th scope="col">Задача 1</th><th scope="col">Задача 2</th><th scope="col">Задача 3</th></tr></thead>
+          <tbody id="overviewRows"><tr><td class="empty" colspan="4">Загрузка ведомости…</td></tr></tbody>
+        </table>
+      </section>
+    </section>
+
+    <section class="view" id="view-students" aria-labelledby="students-title">
+      <div class="page-top">
+        <div><h1 id="students-title">Студенты и задачи</h1><p>Список студентов и отметки о сдаче.</p></div>
+        <a class="secondary" href="#groups">Открыть группы</a>
+      </div>
+      <details class="editor" open>
+        <summary>Добавить студента</summary>
+        <p id="studentFormNote" class="panel-note" role="status">Загрузка групп…</p>
+        <form id="createStudent" method="post">
+          <fieldset id="studentFields" class="form-row" disabled>
+            <label>ФИО студента<input name="fullName" type="text" required maxlength="100" autocomplete="off"></label>
+            <label>Учебная группа<select name="groupId" id="studentGroup" required><option value="">Выберите группу</option></select></label>
+            <button type="submit" class="primary">Добавить студента</button>
+          </fieldset>
+        </form>
+      </details>
+      <section class="sheet" aria-labelledby="students-list-title">
+        <div class="sheet-top"><h2 id="students-list-title">Список студентов</h2></div>
+        <form id="studentFilter" class="filters">
+          <label>Фильтр по группе<select name="groupId" id="filterGroup"><option value="">Все группы</option></select></label>
+          <label>Поиск по ФИО<input name="name" id="searchName" type="search" autocomplete="off"></label>
+          <button type="submit" class="secondary">Применить</button>
+          <a href="#students" class="text-action" id="resetFilter">Сбросить</a>
+        </form>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Ведомость студентов">
+          <table class="register students-register">
+            <thead><tr><th scope="col">Студент</th><th scope="col">Группа</th><th scope="col">Задача 1</th><th scope="col">Задача 2</th><th scope="col">Задача 3</th><th scope="col">Действия</th></tr></thead>
+            <tbody id="studentRows"><tr><td class="empty" colspan="6">Загрузка студентов…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-groups" aria-labelledby="groups-title">
+      <div class="page-top">
+        <div><h1 id="groups-title">Учебные группы</h1><p>Группы, курсы и количество студентов.</p></div>
+        <a class="secondary" href="#students">Открыть студентов</a>
+      </div>
+      <details class="editor" open>
+        <summary>Создать группу</summary>
+        <form id="createGroup" method="post">
+          <fieldset id="groupFields" class="form-row" disabled>
+            <label>Название группы<input name="groupName" type="text" required maxlength="36" autocomplete="off"></label>
+            <label>Номер курса<select name="courseNumber" required>
+              <option value="">Выберите курс</option><option value="1">1 курс</option><option value="2">2 курс</option>
+              <option value="3">3 курс</option><option value="4">4 курс</option><option value="5">5 курс</option><option value="6">6 курс</option>
+            </select></label>
+            <button type="submit" class="primary">Добавить группу</button>
+          </fieldset>
+        </form>
+      </details>
+      <section class="sheet" aria-labelledby="groups-list-title">
+        <div class="sheet-top"><h2 id="groups-list-title">Список групп</h2></div>
+        <table class="register groups-register">
+          <thead><tr><th scope="col">Группа</th><th scope="col">Курс</th><th scope="col">Студенты</th><th scope="col">Действия</th></tr></thead>
+          <tbody id="groupRows"><tr><td class="empty" colspan="4">Загрузка групп…</td></tr></tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
+

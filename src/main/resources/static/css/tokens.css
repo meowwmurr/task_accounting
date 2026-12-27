@@ -1,0 +1,15 @@
+:root {
+  --size-chip: 32px; --size-field: 12rem; --size-wide-table: 43rem;
+  --color-task-done-surface: #e9f7ee; --color-task-done-ink: #216442; --color-task-done-border: #b7dfc7;
+  --color-task-pending-surface: #fdf0ef; --color-task-pending-ink: #912f32; --color-task-pending-border: #edc7c8;
+  --color-error-surface: #fff0ef; --color-error-ink: #913827;
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-sm: .875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-2xl: 1.5rem; --text-3xl: 2rem; --text-display: 2.75rem; --text-section: 1.3125rem; --text-figure: 3.75rem;
+  --color-paper: #f3f8ff; --color-paper-2: #eef5ff; --color-paper-3: #deedff; --color-surface: #fff;
+  --color-ink: #122443; --color-ink-2: #364d70; --color-muted: #4a6181; --color-rule: #cfddf0; --color-track: #b8d2f3;
+  --color-accent: #1452c1; --color-accent-hover: #113f94; --color-accent-ink: #fff; --color-focus: #164db0;
+  --font-display: "Segoe UI", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --container: 1224px; --gutter: 36px; --radius-card: 14px; --radius-control: 9px; --radius-control-inner: 6px;
+  --size-header: 76px; --size-control: 44px; --size-row: 61px; --size-track: 8px;
+  --shadow-tab: 0 1px 3px #38528124;
+}

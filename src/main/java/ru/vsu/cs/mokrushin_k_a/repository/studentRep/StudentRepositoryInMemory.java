@@ -108,4 +108,16 @@ public class StudentRepositoryInMemory implements StudentRepository{
     public int generateId(){
         return nextId++;
     }
+
+    @Override
+    public List<Student> findByGroupId(int groupId) {
+        List<Student> result = new ArrayList<>();
+
+        for (Student student : findAll()) {
+            if (student.getGroupId() == groupId) {
+                result.add(student);
+            }
+        }
+        return result;
+    }
 }
