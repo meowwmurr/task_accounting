@@ -29,7 +29,6 @@ public class WebController {
     public HomeSummary home(){
         List<Group> groups = groupService.getAllGroups();
         List<Student> students = studentService.getAllStudents();
-
         long completedTasks = students.stream().mapToLong(student ->
                 student.getTasks().values().stream().filter(Boolean.TRUE::equals).count()).sum();
 
