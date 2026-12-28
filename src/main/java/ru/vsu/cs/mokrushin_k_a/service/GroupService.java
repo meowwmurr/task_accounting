@@ -2,6 +2,7 @@ package ru.vsu.cs.mokrushin_k_a.service;
 
 import org.springframework.stereotype.Service;
 import ru.vsu.cs.mokrushin_k_a.exception.BusinessException;
+import ru.vsu.cs.mokrushin_k_a.exception.GroupNotEmptyException;
 import ru.vsu.cs.mokrushin_k_a.exception.GroupNotFoundException;
 import ru.vsu.cs.mokrushin_k_a.model.Group;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
@@ -32,7 +33,7 @@ public class GroupService {
     public void deleteGroup(int groupId){
         Group group = groupRepositoryH2Impl.findGroupById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
 
-        if(!group.isEmpty()){throw new BusinessException("Can't delete a non-empty group. Expel students first.");}
+        if(!group.isEmpty()){throw new GroupNotEmptyException(groupId);}
         groupRepositoryH2Impl.deleteGroupById(groupId);
     }
 
