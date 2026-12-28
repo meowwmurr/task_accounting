@@ -75,7 +75,7 @@ public class WebController {
 
         fullName = fullName.strip();
 
-        if (fullName.isEmpty() || fullName.length() > 100) {
+        if (fullName.isEmpty() || fullName.length() > 36) {
             return ResponseEntity.badRequest().build();
         }
 

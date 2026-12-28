@@ -120,4 +120,11 @@ public class StudentRepositoryInMemory implements StudentRepository{
         }
         return result;
     }
+
+    @Override
+    public void updateTaskStatus(int studentId, int taskNum, boolean status) {
+        Student student = findById(studentId).orElseThrow();
+        student.updateTasks(taskNum, status);
+        updateStudent(student);
+    }
 }

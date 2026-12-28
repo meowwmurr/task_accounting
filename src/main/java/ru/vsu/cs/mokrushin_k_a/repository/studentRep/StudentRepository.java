@@ -20,4 +20,6 @@ public interface StudentRepository {
     int generateId();
 
     List<Student> findByGroupId(int groupId);
+
+    void updateTaskStatus(int studentId, int taskNum, boolean status);
 }

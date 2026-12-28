@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.vsu.cs.mokrushin_k_a.exception.InvalidDataException;
+import ru.vsu.cs.mokrushin_k_a.exception.StudentNotFoundException;
 import ru.vsu.cs.mokrushin_k_a.model.Student;
 
 import java.util.HashMap;
@@ -153,6 +154,23 @@ public class StudentRepositoryH2Impl implements StudentRepository {
 
         return jdbcTemplate.query(sql, Map.of("group_id", groupId), rowMapper);
     }
+
+    @Override
+    public void updateTaskStatus(int studentId, int taskNum, boolean status) {
+        String column = switch (taskNum) {
+            case 1 -> "task1";
+            case 2 -> "task2";
+            case 3 -> "task 3";
+            default -> throw new InvalidDataException("Неверный номер задачи: " + taskNum);
+        };
+
+        String sql = "UPDATE students SET " + column + " = :status WHERE student_id = :studentId";
+
+        int rows = jdbcTemplate.update(sql, Map.of("status", status, "studentId", studentId));
+
+        if(rows == 0){throw new StudentNotFoundException(studentId);}
+    }
+
 
     @Override
     public int generateId() {

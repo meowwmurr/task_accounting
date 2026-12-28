@@ -33,10 +33,8 @@ public class StudentService {
         studentRepository.deleteStudentFromRepo(student);
     }
 
-    public void updateTaskStatus(int studentId, int taskNum, boolean status){
-        Student student = studentRepository.findById(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));
-        student.updateTasks(taskNum, status);
-        studentRepository.updateStudent(student);
+    public void updateTaskStatus(int studentId, int taskNum, boolean status) {
+        studentRepository.updateTaskStatus(studentId, taskNum, status);
     }
 
     public Optional<Student> getStudentById(int studentId) {

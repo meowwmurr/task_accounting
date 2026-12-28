@@ -1,5 +1,6 @@
 package ru.vsu.cs.mokrushin_k_a.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import ru.vsu.cs.mokrushin_k_a.exception.InvalidDataException;
 
 import java.util.ArrayList;
@@ -59,6 +60,7 @@ public class Group {
         this.studentsCount--;
     }
 
+    @JsonIgnore
     public List<Student> getStudentsList(){
         return Collections.unmodifiableList(studentsList);
     }
