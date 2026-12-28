@@ -160,7 +160,7 @@ public class StudentRepositoryH2Impl implements StudentRepository {
         String column = switch (taskNum) {
             case 1 -> "task1";
             case 2 -> "task2";
-            case 3 -> "task 3";
+            case 3 -> "task3";
             default -> throw new InvalidDataException("Неверный номер задачи: " + taskNum);
         };
 
