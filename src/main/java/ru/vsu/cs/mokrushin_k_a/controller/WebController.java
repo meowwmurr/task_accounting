@@ -72,9 +72,7 @@ public class WebController {
         if (fullName == null || fullName.isBlank() || groupId <= 0){
             return ResponseEntity.badRequest().build();
         }
-
         fullName = fullName.strip();
-
         if (fullName.isEmpty() || fullName.length() > 36) {
             return ResponseEntity.badRequest().build();
         }
